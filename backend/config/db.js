@@ -1,21 +1,17 @@
 import mongoose from 'mongoose';
 import { MONGODB_URI } from './utils.js';
-export default function connectDB() {
+
+export default async function connectDB() {
   try {
-    mongoose.connect(MONGODB_URI);
+    if (!MONGODB_URI) {
+      throw new Error('MONGODB_URI environment variable is missing');
+    }
+
+    await mongoose.connect(MONGODB_URI);
+
+    console.log('MongoDB connected successfully');
   } catch (err) {
-    console.error(err.message);
-    process.exit(1);
+    console.error('MongoDB connection failed:', err.message);
+    throw err;
   }
-
-  const dbConnection = mongoose.connection;
-
-  dbConnection.once('open', () => {
-    console.log(`Database connected: ${MONGODB_URI}`);
-  });
-
-  dbConnection.on('error', (err) => {
-    console.error(`connection error: ${MONGODB_URI}`);
-  });
-  return;
 }
